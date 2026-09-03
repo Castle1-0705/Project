@@ -21,18 +21,15 @@ public class CPlayerController : MonoBehaviour
     [SerializeField] private float _groundStick = -2.0f;
     #endregion
 
-
     #region 내부 변수
     private float _verticalVel;
     #endregion
-
 
     private void Reset()
     {
         _controller = GetComponent<CharacterController>();
     }
-
-
+    
     private void Awake()
     {
         if (_controller == null)
@@ -44,8 +41,20 @@ public class CPlayerController : MonoBehaviour
         {
             _cameraTr = Camera.main.transform;
         }
-    }
 
+        if (_controller == null)
+        {
+            CPrint.Error("Player CharacterController 참조 누락");
+
+            enabled = false;
+            return;
+        }
+
+        if (_cameraTr == null)
+        {
+            CPrint.Warn("Player Camera 참조 누락");
+        }
+    }
 
     private void Update()
     {
@@ -94,7 +103,7 @@ public class CPlayerController : MonoBehaviour
 
 
         // 이동 방향 회전
-        TickRotate(moveDir);
+        TickRotate();
     }
 
 
@@ -139,15 +148,25 @@ public class CPlayerController : MonoBehaviour
     }
 
 
-    private void TickRotate(Vector3 moveDir)
+    private void TickRotate()
     {
-        if (moveDir.sqrMagnitude < 0.0001f)
+        if (_cameraTr == null)
         {
             return;
         }
 
+        Vector3 lookDirection =
+            Vector3.ProjectOnPlane(_cameraTr.forward, Vector3.up);
+
+        if (lookDirection.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        lookDirection.Normalize();
+
         Quaternion targetRot =
-            Quaternion.LookRotation(moveDir, Vector3.up);
+            Quaternion.LookRotation(lookDirection, Vector3.up);
 
         transform.rotation = Quaternion.Slerp
         (

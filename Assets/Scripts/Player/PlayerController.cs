@@ -7,9 +7,13 @@ public class CPlayerController : MonoBehaviour
     #region 인스펙터
     [Header("참조")]
     [SerializeField] private CharacterController _controller;
+    [SerializeField] private Animator _animator;
 
     [Header("카메라")]
     [SerializeField] private Transform _cameraTr;
+
+    [Header("방향 보정")]
+    [SerializeField] private float _cameraAngleOffset = -30.0f;
 
     [Header("이동")]
     [SerializeField] private float _walkSpeed = 5.0f;
@@ -28,13 +32,19 @@ public class CPlayerController : MonoBehaviour
     private void Reset()
     {
         _controller = GetComponent<CharacterController>();
+        _animator = GetComponentInChildren<Animator>();
     }
-    
+
     private void Awake()
     {
         if (_controller == null)
         {
             _controller = GetComponent<CharacterController>();
+        }
+
+        if (_animator == null)
+        {
+            _animator = GetComponentInChildren<Animator>();
         }
 
         if (_cameraTr == null && Camera.main != null)
@@ -50,6 +60,11 @@ public class CPlayerController : MonoBehaviour
             return;
         }
 
+        if (_animator == null)
+        {
+            CPrint.Warn("Player Animator 참조 누락");
+        }
+
         if (_cameraTr == null)
         {
             CPrint.Warn("Player Camera 참조 누락");
@@ -58,11 +73,6 @@ public class CPlayerController : MonoBehaviour
 
     private void Update()
     {
-        if (_controller == null)
-        {
-            return;
-        }
-
         // 입력
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
@@ -75,10 +85,14 @@ public class CPlayerController : MonoBehaviour
             input.Normalize();
         }
 
+        // 이동 애니메이션
+        if (_animator != null)
+        {
+            _animator.SetFloat("fSpeed", input.magnitude);
+        }
 
         // 카메라 기준 이동 방향
         Vector3 moveDir = BuildMoveDirection(input);
-
 
         // 달리기
         bool isRunKey = Input.GetKey(KeyCode.LeftShift);
@@ -90,10 +104,8 @@ public class CPlayerController : MonoBehaviour
             speed *= _runMultiplier;
         }
 
-
         // 중력
         TickGravity();
-
 
         // 최종 이동 속도
         Vector3 velocity = moveDir * speed;
@@ -164,6 +176,11 @@ public class CPlayerController : MonoBehaviour
         }
 
         lookDirection.Normalize();
+
+        Quaternion cameraOffset =
+            Quaternion.Euler(0.0f, -_cameraAngleOffset, 0.0f);
+
+        lookDirection = cameraOffset * lookDirection;
 
         Quaternion targetRot =
             Quaternion.LookRotation(lookDirection, Vector3.up);

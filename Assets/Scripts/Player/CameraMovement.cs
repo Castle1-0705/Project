@@ -22,6 +22,9 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] private float _aimFov = 45.0f;
     [SerializeField] private float _aimSpeed = 8.0f;
 
+    [Header("카메라 각도 보정")]
+    [SerializeField] private float _cameraAngleOffset = -30.0f;
+
     [Header("회전")]
     [SerializeField] private float _mouseSpeed = 3.0f;
     [SerializeField] private float _minRotationX = -60.0f;
@@ -142,18 +145,17 @@ public class CameraMovement : MonoBehaviour
         Quaternion rotation = Quaternion.Euler
         (
             _rotationX,
-            _rotationY,
+            _rotationY + _cameraAngleOffset,
             0.0f
         );
 
 
         Vector3 offset = rotation * new Vector3
-        (
-            _currentShoulderOffset,
-            0.0f,
-            -_currentDistance
-        );
-
+(
+    _currentShoulderOffset,
+    0.0f,
+    -_currentDistance
+);
 
         transform.position = targetPosition + offset;
 

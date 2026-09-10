@@ -9,6 +9,7 @@ public class PlayerShoot : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private Transform _firePoint;
     [SerializeField] private GameObject _bulletPrefab;
+    [SerializeField] private Animator _animator;
 
     [Header("발사")]
     [SerializeField] private float _bulletPower = 1500.0f;
@@ -26,6 +27,10 @@ public class PlayerShoot : MonoBehaviour
             _camera = Camera.main;
         }
 
+        if (_animator == null)
+        {
+            _animator = GetComponentInChildren<Animator>();
+        }
 
         CPrint.CheckNull(_camera, "PlayerShoot Camera 참조 누락");
         CPrint.CheckNull(_firePoint, "PlayerShoot FirePoint 참조 누락");
@@ -77,6 +82,12 @@ public class PlayerShoot : MonoBehaviour
             );
 
             return;
+        }
+
+        // 발사 애니메이션
+        if (_animator != null)
+        {
+            _animator.SetTrigger("tShoot");
         }
 
 

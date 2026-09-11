@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class CPlayerController : MonoBehaviour
@@ -12,9 +10,6 @@ public class CPlayerController : MonoBehaviour
     [Header("카메라")]
     [SerializeField] private Transform _cameraTr;
 
-    [Header("방향 보정")]
-    [SerializeField] private float _cameraAngleOffset = -30.0f;
-
     [Header("이동")]
     [SerializeField] private float _walkSpeed = 5.0f;
     [SerializeField] private float _runMultiplier = 1.8f;
@@ -25,15 +20,18 @@ public class CPlayerController : MonoBehaviour
     [SerializeField] private float _groundStick = -2.0f;
     #endregion
 
+
     #region 내부 변수
     private float _verticalVel;
     #endregion
+
 
     private void Reset()
     {
         _controller = GetComponent<CharacterController>();
         _animator = GetComponentInChildren<Animator>();
     }
+
 
     private void Awake()
     {
@@ -51,6 +49,7 @@ public class CPlayerController : MonoBehaviour
         {
             _cameraTr = Camera.main.transform;
         }
+
 
         if (_controller == null)
         {
@@ -71,6 +70,7 @@ public class CPlayerController : MonoBehaviour
         }
     }
 
+
     private void Update()
     {
         // 입력
@@ -79,63 +79,66 @@ public class CPlayerController : MonoBehaviour
 
         Vector3 input = new Vector3(h, 0.0f, v);
 
-        // 대각선 이동 속도 보정
         if (input.magnitude > 1.0f)
         {
             input.Normalize();
         }
 
-        // 이동 애니메이션
+
+        // 애니메이션
         if (_animator != null)
         {
             _animator.SetFloat("fSpeed", input.magnitude);
         }
 
-        // 카메라 기준 이동 방향
+
+        // 이동 방향
         Vector3 moveDir = BuildMoveDirection(input);
 
-        // 달리기
-        bool isRunKey = Input.GetKey(KeyCode.LeftShift);
 
+        // 달리기
         float speed = _walkSpeed;
 
-        if (isRunKey)
+        if (Input.GetKey(KeyCode.LeftShift))
         {
             speed *= _runMultiplier;
         }
 
-        // 중력
+
         TickGravity();
 
-        // 최종 이동 속도
+
         Vector3 velocity = moveDir * speed;
         velocity.y = _verticalVel;
 
-        _controller.Move(velocity * Time.deltaTime);
+        _controller.Move
+        (
+            velocity * Time.deltaTime
+        );
 
 
-        // 이동 방향 회전
         TickRotate();
     }
 
 
     private Vector3 BuildMoveDirection(Vector3 input)
     {
-        // 카메라가 없으면 월드 좌표 기준
         if (_cameraTr == null)
         {
             return input.normalized;
         }
 
-        // 카메라의 앞 / 오른쪽 방향을 바닥 평면으로 투영
-        Vector3 camForward =
-            Vector3.ProjectOnPlane(_cameraTr.forward, Vector3.up).normalized;
 
-        Vector3 camRight =
-            Vector3.ProjectOnPlane(_cameraTr.right, Vector3.up).normalized;
+        Vector3 camForward = _cameraTr.forward;
+        Vector3 camRight = _cameraTr.right;
+
+        camForward.y = 0.0f;
+        camRight.y = 0.0f;
+
+        camForward.Normalize();
+        camRight.Normalize();
 
 
-        // 카메라 기준으로 이동 방향 합성
         Vector3 moveDir =
             camForward * input.z +
             camRight * input.x;
@@ -155,7 +158,8 @@ public class CPlayerController : MonoBehaviour
         }
         else
         {
-            _verticalVel += _gravity * Time.deltaTime;
+            _verticalVel +=
+                _gravity * Time.deltaTime;
         }
     }
 
@@ -167,23 +171,25 @@ public class CPlayerController : MonoBehaviour
             return;
         }
 
-        Vector3 lookDirection =
-            Vector3.ProjectOnPlane(_cameraTr.forward, Vector3.up);
 
-        if (lookDirection.sqrMagnitude < 0.0001f)
+        Vector3 lookDirection =
+            _cameraTr.forward;
+
+        lookDirection.y = 0.0f;
+
+
+        if (lookDirection.magnitude < 0.01f)
         {
             return;
         }
 
+
         lookDirection.Normalize();
 
-        Quaternion cameraOffset =
-            Quaternion.Euler(0.0f, -_cameraAngleOffset, 0.0f);
-
-        lookDirection = cameraOffset * lookDirection;
 
         Quaternion targetRot =
-            Quaternion.LookRotation(lookDirection, Vector3.up);
+            Quaternion.LookRotation(lookDirection);
+
 
         transform.rotation = Quaternion.Slerp
         (

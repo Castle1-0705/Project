@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -21,9 +19,6 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] private float _normalFov = 60.0f;
     [SerializeField] private float _aimFov = 45.0f;
     [SerializeField] private float _aimSpeed = 8.0f;
-
-    [Header("카메라 각도 보정")]
-    [SerializeField] private float _cameraAngleOffset = -30.0f;
 
     [Header("회전")]
     [SerializeField] private float _mouseSpeed = 3.0f;
@@ -48,8 +43,15 @@ public class CameraMovement : MonoBehaviour
             _camera = GetComponent<Camera>();
         }
 
-        CPrint.CheckNull(_target, "Camera Target 참조 누락");
-        CPrint.CheckNull(_camera, "Camera 컴포넌트 참조 누락");
+        if (_target == null)
+        {
+            CPrint.Warn("Camera Target 참조 누락");
+        }
+
+        if (_camera == null)
+        {
+            CPrint.Warn("Camera 컴포넌트 참조 누락");
+        }
     }
 
 
@@ -86,22 +88,14 @@ public class CameraMovement : MonoBehaviour
     {
         if (_target == null)
         {
-            CPrint.Once
-            (
-                "CameraTargetNull",
-                "CameraMovement Target을 확인하세요."
-            );
-
             return;
         }
-
 
         bool isAim = Input.GetMouseButton(1);
 
         float targetDistance = _distance;
         float targetShoulderOffset = _shoulderOffset;
         float targetFov = _normalFov;
-
 
         if (isAim)
         {
@@ -138,27 +132,26 @@ public class CameraMovement : MonoBehaviour
 
 
         Vector3 targetPosition = _target.position;
-
         targetPosition.y += _targetHeight;
 
 
         Quaternion rotation = Quaternion.Euler
         (
             _rotationX,
-            _rotationY + _cameraAngleOffset,
+            _rotationY,
             0.0f
         );
 
 
         Vector3 offset = rotation * new Vector3
-(
-    _currentShoulderOffset,
-    0.0f,
-    -_currentDistance
-);
+        (
+            _currentShoulderOffset,
+            0.0f,
+            -_currentDistance
+        );
+
 
         transform.position = targetPosition + offset;
-
         transform.rotation = rotation;
     }
 }

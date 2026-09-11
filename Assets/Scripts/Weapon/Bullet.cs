@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Bullet : MonoBehaviour
@@ -12,12 +10,15 @@ public class Bullet : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        Enemy enemy = collision.gameObject.GetComponent<Enemy>();
+        Enemy enemy =
+            collision.gameObject.GetComponentInParent<Enemy>();
+
 
         if (enemy != null)
         {
             enemy.TakeDamage(_damage);
         }
+
 
         Destroy(gameObject);
     }

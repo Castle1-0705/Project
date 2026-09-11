@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerShoot : MonoBehaviour
@@ -12,7 +10,7 @@ public class PlayerShoot : MonoBehaviour
     [SerializeField] private Animator _animator;
 
     [Header("발사")]
-    [SerializeField] private float _bulletPower = 1500.0f;
+    [SerializeField] private float _bulletPower = 700.0f;
     [SerializeField] private float _maxDistance = 100.0f;
 
     [Header("조준")]
@@ -32,9 +30,21 @@ public class PlayerShoot : MonoBehaviour
             _animator = GetComponentInChildren<Animator>();
         }
 
-        CPrint.CheckNull(_camera, "PlayerShoot Camera 참조 누락");
-        CPrint.CheckNull(_firePoint, "PlayerShoot FirePoint 참조 누락");
-        CPrint.CheckNull(_bulletPrefab, "PlayerShoot Bullet Prefab 참조 누락");
+
+        if (_camera == null)
+        {
+            CPrint.Warn("PlayerShoot Camera 참조 누락");
+        }
+
+        if (_firePoint == null)
+        {
+            CPrint.Warn("PlayerShoot FirePoint 참조 누락");
+        }
+
+        if (_bulletPrefab == null)
+        {
+            CPrint.Warn("PlayerShoot Bullet Prefab 참조 누락");
+        }
     }
 
 
@@ -51,47 +61,26 @@ public class PlayerShoot : MonoBehaviour
     {
         if (_camera == null)
         {
-            CPrint.Once
-            (
-                "ShootCameraNull",
-                "Camera가 없어 발사할 수 없습니다."
-            );
-
             return;
         }
-
 
         if (_firePoint == null)
         {
-            CPrint.Once
-            (
-                "ShootFirePointNull",
-                "FirePoint가 없어 발사할 수 없습니다."
-            );
-
             return;
         }
-
 
         if (_bulletPrefab == null)
         {
-            CPrint.Once
-            (
-                "ShootBulletNull",
-                "Bullet Prefab이 없어 발사할 수 없습니다."
-            );
-
             return;
         }
 
-        // 발사 애니메이션
+
         if (_animator != null)
         {
             _animator.SetTrigger("tShoot");
         }
 
 
-        // 화면 중앙 Crosshair 기준 Ray
         Ray ray = _camera.ViewportPointToRay
         (
             new Vector3(0.5f, 0.5f, 0.0f)
@@ -99,7 +88,6 @@ public class PlayerShoot : MonoBehaviour
 
 
         RaycastHit hit;
-
         Vector3 targetPosition;
 
 
@@ -113,7 +101,6 @@ public class PlayerShoot : MonoBehaviour
         {
             targetPosition = hit.point;
         }
-
         else
         {
             targetPosition =
@@ -122,12 +109,11 @@ public class PlayerShoot : MonoBehaviour
         }
 
 
-        // FirePoint에서 Crosshair 목표 위치까지 방향 계산
         Vector3 shootDirection =
             targetPosition - _firePoint.position;
 
 
-        if (shootDirection.sqrMagnitude < 0.0001f)
+        if (shootDirection.magnitude < 0.01f)
         {
             return;
         }
@@ -140,15 +126,13 @@ public class PlayerShoot : MonoBehaviour
         (
             _bulletPrefab,
             _firePoint.position,
-            Quaternion.LookRotation
-            (
-                shootDirection,
-                Vector3.up
-            )
+            Quaternion.LookRotation(shootDirection)
         );
 
 
-        Rigidbody rb = bullet.GetComponent<Rigidbody>();
+        Rigidbody rb =
+            bullet.GetComponent<Rigidbody>();
+
 
         if (rb == null)
         {
